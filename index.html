@@ -1,22 +1,396 @@
-<html>
-  <head>
-    jupiter notebook
-  </head>
-  <body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ASIP Assignments - Source Code</title>
+</head>
+<body>
 
-    <h3>ass7</h3>
-    <p>
-      import cv2
+    <h1>ASIP Assignments - Source Code</h1>
+    <p><strong>Name:</strong> Swayam Rajesh Oswal</p>
+    <p><strong>Class:</strong> MSC(CS)-I</p>
+
+    <hr>
+
+    <h2>Assignment No: 01</h2>
+    <p><strong>Assign Name:</strong> Write a program to perform the following on signal:<br>
+    1. Create a triangle signal and plot a 3 - period segment.<br>
+    2. For a given signal, plot the segment and compute the correlation between them.</p>
+
+    <h3>1) Create a triangle signal and plot a 3 - period segment.</h3>
+    <h4>Source Code:</h4>
+    <pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+def create_triangle_signal(periods, sampling_rate):
+    t = np.linspace(0, periods * 2 * np.pi, int(periods * sampling_rate), endpoint=False)
+    signal = np.abs((2 / np.pi) * (t % (2 * np.pi) - np.pi))
+    return t, signal
+
+def plot_triangle_signal(t, signal):
+    plt.plot(t, signal)
+    plt.title('Triangular Signal - 3 Periods')
+    plt.xlabel('Time')
+    plt.ylabel('Amplitude')
+    plt.grid(True)
+    plt.show()
+
+# Set the number of periods and sampling rate
+num_periods = 3
+sampling_rate = 1000
+
+# Generate triangular signal and plot
+time, triangular_signal = create_triangle_signal(num_periods, sampling_rate)
+plot_triangle_signal(time, triangular_signal)</code></pre>
+
+    <h3>2) For a given signal, plot the segment and compute the correlation between them.</h3>
+    <h4>Source Code:</h4>
+    <pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+# Function to create a triangle wave
+def triangle_wave(periods, points_per_period):
+    t = np.linspace(0, periods, periods * points_per_period, endpoint=False)
+    return 2 * np.abs(t % 1 - 0.5) - 0.5
+
+# Number of periods and points per period
+num_periods = 3
+points_per_period = 100
+
+# Generate the triangle wave
+triangle_signal = triangle_wave(num_periods, points_per_period)
+
+# Generate time values for plotting
+time_values = np.linspace(0, num_periods, num_periods * points_per_period, endpoint=False)
+
+# Plot the triangle signal
+plt.plot(time_values, triangle_signal)
+plt.title('Triangle Wave Signal (3 Periods)')
+plt.xlabel('Time')
+plt.ylabel('Amplitude')
+plt.grid(True)
+plt.show()</code></pre>
+
+    <hr>
+
+    <h2>Assignment No: 02</h2>
+    <p><strong>Assign Name:</strong> Write a program to demonstrate the following aspects of signal on sound\image data:<br>
+    1. Convolution operation<br>
+    2. Template Matching.</p>
+
+    <h3>A) Convolution Operation</h3>
+    <h4>Source Code:</h4>
+    <pre><code>import numpy as np
+from scipy import signal
+import pylab
+from skimage.io import imread
+from skimage.color import rgb2gray
+
+im=rgb2gray(imread('C:/Users/suraj/Pictures/Mountain.jpg')).astype(float)
+print(np.max(im))
+print(im.shape)
+
+blur_box_kernel=np.ones((3,3))/9
+edge_laplace_kernel=np.array([[0,1,0],[1,-4,1],[0,1,0]])
+
+im_blurred=signal.convolve2d(im,blur_box_kernel)
+im_edges=np.clip(signal.convolve2d(im,edge_laplace_kernel),0,1)
+
+fig,axes=pylab.subplots(ncols=3,sharex=True,sharey=True,figsize=(18,6))
+axes[0].imshow(im,cmap=pylab.cm.gray)
+axes[0].set_title('Orignal Image',size=20)
+axes[1].imshow(im_blurred, cmap=pylab.cm.gray)
+axes[1].set_title('Box Blur', size=20)
+axes[2].imshow(im_edges,cmap=pylab.cm.gray)
+axes[2].set_title('Laplace Edge Detection',size=20)
+
+for ax in axes:
+    ax.axis('off')
+    pylab.show()</code></pre>
+
+    <h3>B) Template Matching</h3>
+    <h4>Source Code:</h4>
+    <pre><code>import numpy as np
+from scipy import signal
+from scipy import datasets
+import matplotlib.pyplot as plt
+
+img = datasets.face(gray=True).astype(float)
+temp = img[300:365, 670:750].copy()
+img -= img.mean()
+temp -= temp.mean()
+
+noisy_img = img + np.random.randn(*img.shape) * 50
+corr = signal.correlate2d(noisy_img, temp, mode='same', boundary='symm')
+y, x = np.unravel_index(corr.argmax(), corr.shape)
+
+fig, ax = plt.subplots(3, 1, figsize=(6, 15))
+ax[0].imshow(noisy_img, cmap='gray')
+ax[0].plot(x, y, 'ro')
+ax[0].set_title('Original')
+ax[0].axis('off')
+
+ax[1].imshow(temp, cmap='gray')
+ax[1].set_title('Template')
+ax[1].axis('off')
+
+ax[2].imshow(corr, cmap='afmhot')
+ax[2].set_title('Cross-correlation')
+ax[2].axis('off')
+
+plt.show()</code></pre>
+
+    <hr>
+
+    <h2>Assignment No: 03</h2>
+    <p><strong>Assign Name:</strong> Write a program to implement point/pixel intensity transformations like:<br>
+    Log and Power law transformation<br>
+    Contrast Adjustment<br>
+    Histogram Equalization<br>
+    Thresholding and halftoning operations.</p>
+
+    <h4>Source Code:</h4>
+    <pre><code>import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Step 1: Load an image from file
+image_path = r'catimg.jpg'  # Replace with the actual path to your image file
+image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+
+# Step 2: Display the original image
+plt.figure(figsize=(8, 8))
+plt.subplot(121)
+plt.imshow(image, cmap='gray')
+plt.title('Original Image')
+
+# Step 3: Define the power-law transformation function
+def power_law_transform(img, gamma):
+    return np.power(img / 255.0, gamma) * 255.0
+
+# Step 4: Apply the power-law transformation with a gamma value
+gamma_value = 0.5
+transformed_image = power_law_transform(image, gamma_value)
+
+# Step 5: Display the transformed image
+plt.subplot(122)
+plt.imshow(transformed_image, cmap='gray')
+plt.title('Power-law Transformation (Gamma={})'.format(gamma_value))
+
+# Step 6: Show the plots
+plt.show()
+
+# --- Histogram Equalization ---
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from IPython.display import display, Image
+
+# Step 1: Load an image from file
+image_path = r'catimg.jpg'
+image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+
+# Step 2: Display the original image
+plt.figure(figsize=(8, 8))
+plt.subplot(121)
+plt.imshow(image, cmap='gray')
+plt.title('Original Image')
+
+# Step 3: Apply histogram equalization
+equalized_image = cv2.equalizeHist(image)
+
+# Step 4: Display the equalized image
+plt.subplot(122)
+plt.imshow(equalized_image, cmap='gray')
+plt.title('Equalized Image')
+
+# Step 5: Show the plots
+plt.show()
+
+# Convert the images to PNG format for better display in Jupyter Notebook
+cv2.imwrite('original_image.png', image)
+cv2.imwrite('equalized_image.png', equalized_image)
+
+# Display the images as PNG files
+display(Image(filename='original_image.png'))
+display(Image(filename='equalized_image.png'))
+
+# --- Log Transformation ---
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Step 1: Load an image from file
+image_path = r'catimg.jpg'
+image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+
+# Step 2: Display the original image
+plt.figure(figsize=(8, 8))
+plt.subplot(121)
+plt.imshow(image, cmap='gray')
+plt.title('Original Image')
+
+# Step 3: Define the log transformation function
+def log_transform(img):
+    img_log = np.log1p(img)
+    return (img_log / np.max(img_log) * 255).astype(np.uint8)
+
+# Step 4: Apply the log transformation
+log_transformed_image = log_transform(image)
+
+# Step 5: Display the transformed image
+plt.subplot(122)
+plt.imshow(log_transformed_image, cmap='gray')
+plt.title('Log Transformation')
+
+# Step 6: Show the plots
+plt.show()</code></pre>
+
+    <hr>
+
+    <h2>Assignment No: 04</h2>
+    <p><strong>Assign Name:</strong> Write a program to apply various enhancements on images using derivatives by implementing gradient and laplacian operations.</p>
+
+    <h4>Source Code:</h4>
+    <pre><code>import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+def apply_gradient_laplacian(image_path):
+    # Read the image
+    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+    
+    # Apply Sobel gradient operator
+    gradient_x = cv2.Sobel(image, cv2.CV_64F, 1, 0, ksize=3)
+    gradient_y = cv2.Sobel(image, cv2.CV_64F, 0, 1, ksize=3)
+    gradient_magnitude = np.sqrt(gradient_x**2 + gradient_y**2)
+    gradient_direction = np.arctan2(gradient_y, gradient_x)
+    
+    # Apply Laplacian operator
+    laplacian = cv2.Laplacian(image, cv2.CV_64F)
+    
+    # Display the original, gradient magnitude, gradient direction, and Laplacian images
+    plt.figure(figsize=(12, 7))
+    plt.subplot(231), plt.imshow(image, cmap='gray'), plt.title('Original Image')
+    plt.subplot(232), plt.imshow(np.abs(gradient_x), cmap='gray'), plt.title('Gradient X')
+    plt.subplot(233), plt.imshow(np.abs(gradient_y), cmap='gray'), plt.title('Gradient Y')
+    plt.subplot(234), plt.imshow(gradient_magnitude, cmap='gray'), plt.title('Gradient Magnitude')
+    plt.subplot(235), plt.imshow(gradient_direction, cmap='gray'), plt.title('Gradient Direction')
+    plt.subplot(236), plt.imshow(np.abs(laplacian), cmap='gray'), plt.title('Laplacian')
+    plt.show()
+
+if __name__ == "__main__":
+    # Example usage with the provided image path
+    image_path = r"C:\Users\shrik\OneDrive\images.jpeg"
+    
+    # Apply gradient and Laplacian operations
+    apply_gradient_laplacian(image_path)</code></pre>
+
+    <hr>
+
+    <h2>Assignment No: 05</h2>
+    <p><strong>Assign Name:</strong> Write a program to apply various image enhancement using image derivatives by implementing smoothing, sharpening, and unsharp masking filters for generating suitable images for specific application requirements.</p>
+
+    <h4>Source Code:</h4>
+    <pre><code>import cv2
+import numpy as np
+
+def apply_smoothing(image):
+    # Apply Gaussian blur for smoothing
+    smoothed_image = cv2.GaussianBlur(image, (5, 5), 0)
+    return smoothed_image
+
+def apply_sharpening(image):
+    # Apply Laplacian filter for sharpening
+    sharpened_image = cv2.Laplacian(image, cv2.CV_64F)
+    sharpened_image = np.uint8(np.absolute(sharpened_image))
+    return sharpened_image
+
+def apply_unsharp_masking(image):
+    # Apply Gaussian blur to the original image
+    blurred = cv2.GaussianBlur(image, (5, 5), 0)
+    # Calculate the mask (original image - blurred image)
+    mask = cv2.subtract(image, blurred)
+    # Add the mask back to the original image to sharpen
+    unsharp_masked = cv2.addWeighted(image, 1.5, mask, -0.5, 0)
+    return unsharp_masked
+
+def main():
+    # Read the image
+    image = cv2.imread(r'C:\Users\shrik\OneDrive\Documents\pracnm.jpg')
+    
+    # Apply smoothing
+    smoothed_image = apply_smoothing(image)
+    
+    # Apply sharpening
+    sharpened_image = apply_sharpening(image)
+    
+    # Apply unsharp masking
+    unsharp_masked_image = apply_unsharp_masking(image)
+    
+    # Display results
+    cv2.imshow('Original Image', image)
+    cv2.imshow('Smoothed Image', smoothed_image)
+    cv2.imshow('Sharpened Image', sharpened_image)
+    cv2.imshow('Unsharp Masked Image', unsharp_masked_image)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+    <hr>
+
+    <h2>Assignment No: 06</h2>
+    <p><strong>Assign Name:</strong> Write a program to apply edge detection techniques such as sobel and canny to extract meaningful information from the given image samples the canny edge detector with scikit image.</p>
+
+    <h4>Source Code:</h4>
+    <pre><code>import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+from skimage import feature
+
+def apply_edge_detection(image_path):
+    # Read the image
+    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+    
+    # Apply Sobel edge detection
+    sobel_x = cv2.Sobel(image, cv2.CV_64F, 1, 0, ksize=3)
+    sobel_y = cv2.Sobel(image, cv2.CV_64F, 0, 1, ksize=3)
+    gradient_magnitude_sobel = np.sqrt(sobel_x**2 + sobel_y**2)
+    
+    # Apply Canny edge detection using scikit-image
+    edges_canny = feature.canny(image, sigma=1.0)
+    
+    # Display the original, Sobel magnitude, and Canny edges
+    plt.figure(figsize=(12, 4))
+    plt.subplot(131), plt.imshow(image, cmap='gray'), plt.title('Original Image')
+    plt.subplot(132), plt.imshow(gradient_magnitude_sobel, cmap='gray'), plt.title('Sobel Magnitude')
+    plt.subplot(133), plt.imshow(edges_canny, cmap='gray'), plt.title('Canny Edges (scikit-image)')
+    plt.show()
+
+if __name__ == "__main__":
+    # Example usage with the provided image path
+    image_path = r"C:\Users\shrik\OneDrive\images (2).jpeg"
+    
+    # Apply edge detection techniques
+    apply_edge_detection(image_path)</code></pre>
+
+    <hr>
+
+    <h2>Assignment No: 07</h2>
+    <p><strong>Assign Name:</strong> Write a program to implement various morphological image processing techniques</p>
+
+    <h4>Source Code:</h4>
+    <pre><code>import cv2
 import numpy as np
 from matplotlib import pyplot as plt
 
 def apply_morphological_operations(image_path, operation_type, kernel_size=(5, 5)):
     # Read the image
     image = cv2.imread(r"C:\Users\shrik\Downloads\FullMoon2010.jpg", cv2.IMREAD_GRAYSCALE)
-
     # Define the kernel (structuring element)
     kernel = np.ones(kernel_size, np.uint8)
-
     # Apply the selected morphological operation
     if operation_type == 'erosion':
         result = cv2.erode(image, kernel, iterations=1)
@@ -28,7 +402,6 @@ def apply_morphological_operations(image_path, operation_type, kernel_size=(5, 5
         result = cv2.morphologyEx(image, cv2.MORPH_CLOSE, kernel)
     else:
         raise ValueError("Invalid operation type")
-
     # Display the original and processed images
     plt.subplot(121), plt.imshow(image, cmap='gray'), plt.title('Original')
     plt.subplot(122), plt.imshow(result, cmap='gray'), plt.title(operation_type)
@@ -37,31 +410,24 @@ def apply_morphological_operations(image_path, operation_type, kernel_size=(5, 5
 if __name__ == "__main__":
     # Example usage
     image_path = r"C:\Users\shrik\Downloads\FullMoon2010.jpg"
-    
     # Choose the morphological operation type ('erosion', 'dilation', 'opening', 'closing')
     operation_type = 'erosion'
-
     # Set the kernel size (optional)
     kernel_size = (5, 5)
-
     # Apply the selected morphological operation
     apply_morphological_operations(r"C:\Users\shrik\Downloads\FullMoon2010.jpg", operation_type, kernel_size)
 
+# --- Opening and Closing ---
 def apply_opening_closing(image_path, opening_kernel_size=(10, 10), closing_kernel_size=(10, 10)):
     # Read the image
     image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
-
     # Define the kernels (structuring elements) for opening and closing
     opening_kernel = np.ones(opening_kernel_size, np.uint8)
     closing_kernel = np.ones(closing_kernel_size, np.uint8)
-
     # Apply morphological opening
     opened_image = cv2.morphologyEx(image, cv2.MORPH_OPEN, opening_kernel)
-
     # Apply morphological closing
-
     closed_image = cv2.morphologyEx(opened_image, cv2.MORPH_CLOSE, closing_kernel)
-
     # Display the original, opened, and closed images
     plt.subplot(131), plt.imshow(image, cmap='gray'), plt.title('Original')
     plt.subplot(132), plt.imshow(opened_image, cmap='gray'), plt.title('Opening')
@@ -71,24 +437,20 @@ def apply_opening_closing(image_path, opening_kernel_size=(10, 10), closing_kern
 if __name__ == "__main__":
     # Example usage with the provided image path
     image_path = r'C:\Users\shrik\OneDrive\download.jpeg'
-    
     # Set the kernel size for opening and closing (optional)
     opening_kernel_size = (10, 5)
     closing_kernel_size = (50, 2)
-
     # Apply morphological opening and closing
     apply_opening_closing(image_path, opening_kernel_size, closing_kernel_size)
 
+# --- Skeletonization ---
 def apply_skeletonization(image_path):
     # Read the image
     image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
-
     # Convert the image to binary using thresholding
     _, binary_image = cv2.threshold(image, 127, 255, cv2.THRESH_BINARY)
-
     # Apply morphological skeletonization
     skeleton = skeletonize(binary_image)
-
     # Display the original and skeletonized images
     plt.subplot(121), plt.imshow(binary_image, cmap='gray'), plt.title('Original Binary Image')
     plt.subplot(122), plt.imshow(skeleton, cmap='gray'), plt.title('Skeletonized Image')
@@ -97,7 +459,6 @@ def apply_skeletonization(image_path):
 def skeletonize(image):
     size = np.size(image)
     skel = np.zeros(image.shape, np.uint8)
-
     element = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))
     done = False
     while not done:
@@ -106,33 +467,30 @@ def skeletonize(image):
         temp = cv2.subtract(image, temp)
         skel = cv2.bitwise_or(skel, temp)
         image = eroded.copy()
-
         zeros = size - cv2.countNonZero(image)
         if zeros == size:
             done = True
     return skel
+
 if __name__ == "__main__":
     # Example usage with the provided image path
     image_path = r"C:\Users\shrik\OneDrive\2c44c81bc67614e0f777dcc75b9df54c.jpg"
-    
     # Apply morphological skeletonization
     apply_skeletonization(image_path)
+
+# --- Convex Hull ---
 def apply_convex_hull(image_path):
     # Read the image
     image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
-
     # Convert the image to binary using thresholding
     _, binary_image = cv2.threshold(image, 127, 255, cv2.THRESH_BINARY)
-
     # Find contours in the binary image
     contours, _ = cv2.findContours(binary_image, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-
     # Find the convex hull for each contour
     convex_hull_image = np.zeros(binary_image.shape, dtype=np.uint8)
     for contour in contours:
         hull = cv2.convexHull(contour)
         cv2.drawContours(convex_hull_image, [hull], 0, 255, 1)
-
     # Display the original and convex hull images
     plt.subplot(121), plt.imshow(binary_image, cmap='gray'), plt.title('Original Binary Image')
     plt.subplot(122), plt.imshow(convex_hull_image, cmap='gray'), plt.title('Convex Hull Image')
@@ -141,10 +499,65 @@ def apply_convex_hull(image_path):
 if __name__ == "__main__":
     # Example usage with the provided image path
     image_path = r"C:\Users\shrik\OneDrive\download (1).jpeg"
-    
     # Apply convex hull computation
-    apply_convex_hull(image_path)
+    apply_convex_hull(image_path)</code></pre>
 
-    </p>
-  </body>
+    <hr>
+
+    <h2>Assignment No: 08</h2>
+    <p><strong>Assign Name:</strong> Write the program to apply segmentation for detecting lines, circles, and other shapes/ objects. Also, implement edge-based and region-based segmentation.</p>
+
+    <h4>Source Code:</h4>
+    <pre><code>import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+def apply_line_circle_detection(image_path):
+    # Read the image
+    image = cv2.imread(image_path, cv2.IMREAD_COLOR)
+    # Convert the image to grayscale
+    gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    # Apply Canny edge detection
+    edges = cv2.Canny(gray_image, 100, 150)
+    # Apply Hough Line Transform
+    lines = cv2.HoughLines(edges, 1, np.pi / 180, 150)
+    draw_lines(image, lines)
+    # Apply Hough Circle Transform
+    circles = cv2.HoughCircles(gray_image, cv2.HOUGH_GRADIENT, dp=1, minDist=20,
+                               param1=50, param2=30, minRadius=5, maxRadius=50)
+    draw_circles(image, circles)
+    # Display the results
+    plt.subplot(131), plt.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB)), plt.title('Original Image')
+    plt.subplot(132), plt.imshow(edges, cmap='gray'), plt.title('Canny Edge Detection')
+    plt.subplot(133), plt.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB)), plt.title('Line and Circle Detection')
+    plt.show()
+
+def draw_lines(image, lines):
+    if lines is not None:
+        for line in lines:
+            rho, theta = line[0]
+            a = np.cos(theta)
+            b = np.sin(theta)
+            x0 = a * rho
+            y0 = b * rho
+            x1 = int(x0 + 1000 * (-b))
+            y1 = int(y0 + 1000 * (a))
+            x2 = int(x0 - 1000 * (-b))
+            y2 = int(y0 - 1000 * (a))
+            cv2.line(image, (x1, y1), (x2, y2), (0, 0, 255), 2)
+
+def draw_circles(image, circles):
+    if circles is not None:
+        circles = np.uint16(np.around(circles))
+        for i in circles[0, :]:
+            cv2.circle(image, (i[0], i[1]), i[2], (0, 255, 0), 2)
+
+if __name__ == "__main__":
+    # Example usage with the provided image path
+    image_path = r"C:\Users\shrik\OneDrive\images (1).jpeg"
+    
+    # Apply line and circle detection using Hough transform
+    apply_line_circle_detection(image_path)</code></pre>
+
+</body>
 </html>
