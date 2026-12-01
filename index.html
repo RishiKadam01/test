@@ -1,0 +1,150 @@
+<html>
+  <head>
+    jupiter notebook
+  </head>
+  <body>
+
+    <h3>ass7</h3>
+    <p>
+      import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+def apply_morphological_operations(image_path, operation_type, kernel_size=(5, 5)):
+    # Read the image
+    image = cv2.imread(r"C:\Users\shrik\Downloads\FullMoon2010.jpg", cv2.IMREAD_GRAYSCALE)
+
+    # Define the kernel (structuring element)
+    kernel = np.ones(kernel_size, np.uint8)
+
+    # Apply the selected morphological operation
+    if operation_type == 'erosion':
+        result = cv2.erode(image, kernel, iterations=1)
+    elif operation_type == 'dilation':
+        result = cv2.dilate(image, kernel, iterations=1)
+    elif operation_type == 'opening':
+        result = cv2.morphologyEx(image, cv2.MORPH_OPEN, kernel)
+    elif operation_type == 'closing':
+        result = cv2.morphologyEx(image, cv2.MORPH_CLOSE, kernel)
+    else:
+        raise ValueError("Invalid operation type")
+
+    # Display the original and processed images
+    plt.subplot(121), plt.imshow(image, cmap='gray'), plt.title('Original')
+    plt.subplot(122), plt.imshow(result, cmap='gray'), plt.title(operation_type)
+    plt.show()
+
+if __name__ == "__main__":
+    # Example usage
+    image_path = r"C:\Users\shrik\Downloads\FullMoon2010.jpg"
+    
+    # Choose the morphological operation type ('erosion', 'dilation', 'opening', 'closing')
+    operation_type = 'erosion'
+
+    # Set the kernel size (optional)
+    kernel_size = (5, 5)
+
+    # Apply the selected morphological operation
+    apply_morphological_operations(r"C:\Users\shrik\Downloads\FullMoon2010.jpg", operation_type, kernel_size)
+
+def apply_opening_closing(image_path, opening_kernel_size=(10, 10), closing_kernel_size=(10, 10)):
+    # Read the image
+    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+
+    # Define the kernels (structuring elements) for opening and closing
+    opening_kernel = np.ones(opening_kernel_size, np.uint8)
+    closing_kernel = np.ones(closing_kernel_size, np.uint8)
+
+    # Apply morphological opening
+    opened_image = cv2.morphologyEx(image, cv2.MORPH_OPEN, opening_kernel)
+
+    # Apply morphological closing
+
+    closed_image = cv2.morphologyEx(opened_image, cv2.MORPH_CLOSE, closing_kernel)
+
+    # Display the original, opened, and closed images
+    plt.subplot(131), plt.imshow(image, cmap='gray'), plt.title('Original')
+    plt.subplot(132), plt.imshow(opened_image, cmap='gray'), plt.title('Opening')
+    plt.subplot(133), plt.imshow(closed_image, cmap='gray'), plt.title('Closing')
+    plt.show()
+
+if __name__ == "__main__":
+    # Example usage with the provided image path
+    image_path = r'C:\Users\shrik\OneDrive\download.jpeg'
+    
+    # Set the kernel size for opening and closing (optional)
+    opening_kernel_size = (10, 5)
+    closing_kernel_size = (50, 2)
+
+    # Apply morphological opening and closing
+    apply_opening_closing(image_path, opening_kernel_size, closing_kernel_size)
+
+def apply_skeletonization(image_path):
+    # Read the image
+    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+
+    # Convert the image to binary using thresholding
+    _, binary_image = cv2.threshold(image, 127, 255, cv2.THRESH_BINARY)
+
+    # Apply morphological skeletonization
+    skeleton = skeletonize(binary_image)
+
+    # Display the original and skeletonized images
+    plt.subplot(121), plt.imshow(binary_image, cmap='gray'), plt.title('Original Binary Image')
+    plt.subplot(122), plt.imshow(skeleton, cmap='gray'), plt.title('Skeletonized Image')
+    plt.show()
+
+def skeletonize(image):
+    size = np.size(image)
+    skel = np.zeros(image.shape, np.uint8)
+
+    element = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))
+    done = False
+    while not done:
+        eroded = cv2.erode(image, element)
+        temp = cv2.dilate(eroded, element)
+        temp = cv2.subtract(image, temp)
+        skel = cv2.bitwise_or(skel, temp)
+        image = eroded.copy()
+
+        zeros = size - cv2.countNonZero(image)
+        if zeros == size:
+            done = True
+    return skel
+if __name__ == "__main__":
+    # Example usage with the provided image path
+    image_path = r"C:\Users\shrik\OneDrive\2c44c81bc67614e0f777dcc75b9df54c.jpg"
+    
+    # Apply morphological skeletonization
+    apply_skeletonization(image_path)
+def apply_convex_hull(image_path):
+    # Read the image
+    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+
+    # Convert the image to binary using thresholding
+    _, binary_image = cv2.threshold(image, 127, 255, cv2.THRESH_BINARY)
+
+    # Find contours in the binary image
+    contours, _ = cv2.findContours(binary_image, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+    # Find the convex hull for each contour
+    convex_hull_image = np.zeros(binary_image.shape, dtype=np.uint8)
+    for contour in contours:
+        hull = cv2.convexHull(contour)
+        cv2.drawContours(convex_hull_image, [hull], 0, 255, 1)
+
+    # Display the original and convex hull images
+    plt.subplot(121), plt.imshow(binary_image, cmap='gray'), plt.title('Original Binary Image')
+    plt.subplot(122), plt.imshow(convex_hull_image, cmap='gray'), plt.title('Convex Hull Image')
+    plt.show()
+
+if __name__ == "__main__":
+    # Example usage with the provided image path
+    image_path = r"C:\Users\shrik\OneDrive\download (1).jpeg"
+    
+    # Apply convex hull computation
+    apply_convex_hull(image_path)
+
+    </p>
+  </body>
+</html>
