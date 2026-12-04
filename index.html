@@ -11,6 +11,7 @@
     <hr>
 
     <h2>Assignment No: 01</h2>
+    <h2> !mamba install numpy matplotlib opencv scipy scikit-image ipython  </h2>
     <p><strong>Assign Name:</strong> Write a program to perform the following on signal:<br>
     1. Create a triangle signal and plot a 3 - period segment.<br>
     2. For a given signal, plot the segment and compute the correlation between them.</p>
@@ -84,7 +85,7 @@ import pylab
 from skimage.io import imread
 from skimage.color import rgb2gray
 
-im=rgb2gray(imread('C:/Users/suraj/Pictures/Mountain.jpg')).astype(float)
+im=rgb2gray(imread('Mountain.jpg')).astype(float)
 print(np.max(im))
 print(im.shape)
 
