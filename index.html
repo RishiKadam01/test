@@ -279,7 +279,7 @@ def apply_gradient_laplacian(image_path):
 
 if __name__ == "__main__":
     # Example usage with the provided image path
-    image_path = r"C:\Users\shrik\OneDrive\images.jpeg"
+    image_path = r"image.jpg"
     
     # Apply gradient and Laplacian operations
     apply_gradient_laplacian(image_path)</code></pre>
@@ -290,52 +290,86 @@ if __name__ == "__main__":
     <p><strong>Assign Name:</strong> Write a program to apply various image enhancement using image derivatives by implementing smoothing, sharpening, and unsharp masking filters for generating suitable images for specific application requirements.</p>
 
     <h4>Source Code:</h4>
-    <pre><code>import cv2
+    <pre><code> import cv2
 import numpy as np
+import matplotlib.pyplot as plt
 
+# Function for image smoothing
 def apply_smoothing(image):
-    # Apply Gaussian blur for smoothing
     smoothed_image = cv2.GaussianBlur(image, (5, 5), 0)
     return smoothed_image
 
+
+# Function for image sharpening
 def apply_sharpening(image):
-    # Apply Laplacian filter for sharpening
     sharpened_image = cv2.Laplacian(image, cv2.CV_64F)
     sharpened_image = np.uint8(np.absolute(sharpened_image))
     return sharpened_image
 
+
+# Function for unsharp masking
 def apply_unsharp_masking(image):
-    # Apply Gaussian blur to the original image
+    # Apply Gaussian blur
     blurred = cv2.GaussianBlur(image, (5, 5), 0)
-    # Calculate the mask (original image - blurred image)
+
+    # Calculate mask
     mask = cv2.subtract(image, blurred)
-    # Add the mask back to the original image to sharpen
+
+    # Add mask to original image
     unsharp_masked = cv2.addWeighted(image, 1.5, mask, -0.5, 0)
     return unsharp_masked
 
+
+# Main function
 def main():
     # Read the image
-    image = cv2.imread(r'C:\Users\shrik\OneDrive\Documents\pracnm.jpg')
-    
+    image = cv2.imread('Mountain.jpg')
     # Apply smoothing
     smoothed_image = apply_smoothing(image)
-    
     # Apply sharpening
     sharpened_image = apply_sharpening(image)
-    
     # Apply unsharp masking
     unsharp_masked_image = apply_unsharp_masking(image)
-    
-    # Display results
-    cv2.imshow('Original Image', image)
-    cv2.imshow('Smoothed Image', smoothed_image)
-    cv2.imshow('Sharpened Image', sharpened_image)
-    cv2.imshow('Unsharp Masked Image', unsharp_masked_image)
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
 
+    # Convert BGR to RGB for Matplotlib
+    image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    smoothed_rgb = cv2.cvtColor(smoothed_image, cv2.COLOR_BGR2RGB)
+    sharpened_rgb = cv2.cvtColor(sharpened_image, cv2.COLOR_BGR2RGB)
+    unsharp_rgb = cv2.cvtColor(unsharp_masked_image, cv2.COLOR_BGR2RGB)
+
+    # Display all images
+    plt.figure(figsize=(12, 8))
+
+    # Original Image
+    plt.subplot(2, 2, 1)
+    plt.imshow(image_rgb)
+    plt.title('Original Image')
+    plt.axis('off')
+
+    # Smoothed Image
+    plt.subplot(2, 2, 2)
+    plt.imshow(smoothed_rgb)
+    plt.title('Smoothed Image')
+    plt.axis('off')
+
+    # Sharpened Image
+    plt.subplot(2, 2, 3)
+    plt.imshow(sharpened_rgb, cmap='gray')
+    plt.title('Sharpened Image')
+    plt.axis('off')
+
+    # Unsharp Masked Image
+    plt.subplot(2, 2, 4)
+    plt.imshow(unsharp_rgb)
+    plt.title('Unsharp Masked Image')
+    plt.axis('off')
+    plt.tight_layout()
+    plt.show()
+
+# Execute main function
 if __name__ == "__main__":
-    main()</code></pre>
+    main()
+  </code></pre>
 
     <hr>
 
@@ -369,7 +403,7 @@ def apply_edge_detection(image_path):
 
 if __name__ == "__main__":
     # Example usage with the provided image path
-    image_path = r"C:\Users\shrik\OneDrive\images (2).jpeg"
+    image_path = r"Mountain.jpg"
     
     # Apply edge detection techniques
     apply_edge_detection(image_path)</code></pre>
@@ -386,7 +420,7 @@ from matplotlib import pyplot as plt
 
 def apply_morphological_operations(image_path, operation_type, kernel_size=(5, 5)):
     # Read the image
-    image = cv2.imread(r"C:\Users\shrik\Downloads\FullMoon2010.jpg", cv2.IMREAD_GRAYSCALE)
+    image = cv2.imread(r"Mountain.jpg", cv2.IMREAD_GRAYSCALE)
     # Define the kernel (structuring element)
     kernel = np.ones(kernel_size, np.uint8)
     # Apply the selected morphological operation
@@ -407,7 +441,7 @@ def apply_morphological_operations(image_path, operation_type, kernel_size=(5, 5
 
 if __name__ == "__main__":
     # Example usage
-    image_path = r"C:\Users\shrik\Downloads\FullMoon2010.jpg"
+    image_path = r"Mountain.jpg"
     # Choose the morphological operation type ('erosion', 'dilation', 'opening', 'closing')
     operation_type = 'erosion'
     # Set the kernel size (optional)
@@ -434,7 +468,7 @@ def apply_opening_closing(image_path, opening_kernel_size=(10, 10), closing_kern
 
 if __name__ == "__main__":
     # Example usage with the provided image path
-    image_path = r'C:\Users\shrik\OneDrive\download.jpeg'
+    image_path = r'Mountain.jpg'
     # Set the kernel size for opening and closing (optional)
     opening_kernel_size = (10, 5)
     closing_kernel_size = (50, 2)
@@ -472,7 +506,7 @@ def skeletonize(image):
 
 if __name__ == "__main__":
     # Example usage with the provided image path
-    image_path = r"C:\Users\shrik\OneDrive\2c44c81bc67614e0f777dcc75b9df54c.jpg"
+    image_path = r"Mountain.jpg"
     # Apply morphological skeletonization
     apply_skeletonization(image_path)
 
@@ -496,7 +530,7 @@ def apply_convex_hull(image_path):
 
 if __name__ == "__main__":
     # Example usage with the provided image path
-    image_path = r"C:\Users\shrik\OneDrive\download (1).jpeg"
+    image_path = r"Mountain.jpg"
     # Apply convex hull computation
     apply_convex_hull(image_path)</code></pre>
 
@@ -552,7 +586,7 @@ def draw_circles(image, circles):
 
 if __name__ == "__main__":
     # Example usage with the provided image path
-    image_path = r"C:\Users\shrik\OneDrive\images (1).jpeg"
+    image_path = r"Mountain.jpg"
     
     # Apply line and circle detection using Hough transform
     apply_line_circle_detection(image_path)</code></pre>
